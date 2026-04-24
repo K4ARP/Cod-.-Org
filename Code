@@ -1,0 +1,57 @@
+var contador = 0;
+
+// Sprite 1 - patrulhando (vai e volta)
+var patrulheiro = createSprite(200, 200);
+patrulheiro.setAnimation("alien_walk_1"); // troque pela animação que preferir
+patrulheiro.velocityX = 2;
+
+// Sprite 2 - controlado pelo jogador
+var jogador = createSprite(50, 300);
+jogador.setAnimation("dog_1"); // troque pela animação que preferir
+
+function draw() {
+  background("skyblue");
+
+  // --- Patrulheiro vai e volta ---
+  if (patrulheiro.x > 380 || patrulheiro.x < 20) {
+    patrulheiro.velocityX = patrulheiro.velocityX * -1;
+  }
+
+  // --- Controle do jogador com setas ---
+  if (keyDown("left")) {
+    jogador.x -= 3;
+  }
+  if (keyDown("right")) {
+    jogador.x += 3;
+  }
+
+  // --- Barra de espaço: cria novo sprite (projétil) ---
+  if (keyWentDown("space")) {
+    var projetil = createSprite(jogador.x, jogador.y);
+    projetil.setAnimation("star_1"); // troque pela animação que preferir
+    projetil.velocityY = -4; // move para o norte (cima)
+    projetil.name = "projetil";
+  }
+
+  // --- Colisão: projétil com patrulheiro ---
+  var sprites = World.allSprites;
+  for (var i = 0; i < sprites.length; i++) {
+    if (sprites[i].name == "projetil") {
+      if (sprites[i].isTouching(patrulheiro)) {
+        sprites[i].destroy();
+        contador = contador + 1;
+      }
+      // Apaga projétil se sair da tela
+      if (sprites[i].y < 0) {
+        sprites[i].destroy();
+      }
+    }
+  }
+
+  drawSprites();
+
+  // --- Mostra o contador na tela ---
+  fill("black");
+  textSize(20);
+  text("Pontos: " + contador, 10, 20);
+}
